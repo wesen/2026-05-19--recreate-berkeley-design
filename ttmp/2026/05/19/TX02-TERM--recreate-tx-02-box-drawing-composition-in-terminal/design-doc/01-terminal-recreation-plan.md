@@ -12,6 +12,10 @@ RelatedFiles:
     - Path: artifacts/reference/goal-composition.png
       Note: Primary visual target used for layout planning
     - Path: artifacts/reference/goal-composition.svg
+    - Path: cmd/tx02term/main.go
+      Note: Implements the planned hand-authored terminal layout
+    - Path: internal/termcanvas/canvas.go
+      Note: Implements renderer primitives described in the plan
 ExternalSources:
     - https://usgraphics.com/static/products/TX-02/images/TX-02-box-drawing.541f94d73270.svg
 Summary: Plan for recreating the TX-02 box-drawing composition as Go-generated terminal output.
@@ -19,6 +23,7 @@ LastUpdated: 2026-05-19T05:39:00-04:00
 WhatFor: Guides implementation of the terminal renderer and screenshot comparison workflow.
 WhenToUse: Use while implementing or reviewing the TX02-TERM renderer.
 ---
+
 
 
 # Terminal Recreation Plan
