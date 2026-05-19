@@ -11,6 +11,8 @@ Owners: []
 RelatedFiles:
     - Path: artifacts/comparison/reference-vs-terminal-berkeley.png
       Note: Side-by-side visual comparison (commit 05d1a72)
+    - Path: artifacts/comparison/reference-vs-terminal-vhs-berkeley.png
+      Note: Side-by-side reference versus full terminal recreation
     - Path: artifacts/reference/goal-composition.png
       Note: Rendered visual target for terminal comparison
     - Path: artifacts/reference/goal-composition.svg
@@ -19,18 +21,28 @@ RelatedFiles:
       Note: Static PNG extracted from VHS recording
     - Path: artifacts/screenshots/primitives.txt
       Note: Plain terminal output of the primitive study
+    - Path: artifacts/screenshots/tx02-terminal-vhs-berkeley-crop.png
+      Note: Cropped VHS screenshot for full composition review
     - Path: artifacts/screenshots/tx02-terminal-xterm-berkeley.png
       Note: Berkeley Mono xterm screenshot (commit 05d1a72)
+    - Path: artifacts/screenshots/tx02-terminal.txt
+      Note: Plain text full renderer output
     - Path: cmd/primitives/main.go
       Note: Primitive study for boxes
     - Path: cmd/tx02term/main.go
-      Note: Go layout renderer entry point (commit 05d1a72)
+      Note: |-
+        Go layout renderer entry point (commit 05d1a72)
+        Full TX-02 renderer updated with validated primitive rules
     - Path: internal/termcanvas/canvas.go
       Note: Reusable terminal canvas primitives (commit 05d1a72)
     - Path: ttmp/2026/05/19/TX02-TERM--recreate-tx-02-box-drawing-composition-in-terminal/scripts/04-capture-primitives-vhs.tape
       Note: VHS capture configuration using Berkeley Mono
     - Path: ttmp/2026/05/19/TX02-TERM--recreate-tx-02-box-drawing-composition-in-terminal/scripts/05-render-primitives-vhs.sh
       Note: VHS runner and coalesced PNG extraction
+    - Path: ttmp/2026/05/19/TX02-TERM--recreate-tx-02-box-drawing-composition-in-terminal/scripts/06-capture-full-vhs.tape
+      Note: VHS full-composition capture configuration
+    - Path: ttmp/2026/05/19/TX02-TERM--recreate-tx-02-box-drawing-composition-in-terminal/scripts/07-render-full-vhs.sh
+      Note: VHS full-composition render
 ExternalSources:
     - https://usgraphics.com/static/products/TX-02/images/TX-02-box-drawing.541f94d73270.svg
 Summary: Chronological implementation diary for recreating the TX-02 box-drawing composition in a terminal.
@@ -38,6 +50,7 @@ LastUpdated: 2026-05-19T05:39:00-04:00
 WhatFor: Use this to understand what changed, why, what failed, and how to validate the terminal recreation.
 WhenToUse: Read before resuming TX02-TERM work or reviewing the renderer/screenshot artifacts.
 ---
+
 
 
 
@@ -195,3 +208,104 @@ This exposed two useful renderer rules before returning to the full poster: shad
 ### Technical details
 - VHS tape: `ttmp/2026/05/19/TX02-TERM--recreate-tx-02-box-drawing-composition-in-terminal/scripts/04-capture-primitives-vhs.tape`
 - PNG extraction pattern: `convert artifacts/screenshots/primitives-berkeley.gif -coalesce "$tmpdir/frame-%03d.png"`, then copy the last coalesced frame.
+
+
+## Step 4: Port validated primitives back to the full composition
+
+I took the primitive-study rules that looked good in terminal output—compact boxes, solid `░` shadows, clean elbow routing, and VHS-based capture—and applied them back to the full TX-02 terminal renderer. This produced a new Berkeley Mono VHS capture and a cropped side-by-side comparison against the rendered SVG reference.
+
+The full composition is now on a more stable path: the overall layout, labels, box proportions, Berkeley Mono typography, and major routing are recognizable. The remaining work is local polish rather than another full rewrite: standardize shadow offsets, tighten connector joins, recenter a few labels, and remove small gaps around arrowheads/elbows.
+
+### Prompt Context
+
+**User prompt (verbatim):** (same project prompt as Step 1; immediate follow-up was “go ahead” after validating primitives)
+
+**Assistant interpretation:** Continue by applying the validated terminal-art primitive style back to the full TX-02 composition and produce a reliable VHS screenshot/comparison.
+
+**Inferred user intent:** Move from primitive validation back toward the final recreated poster while preserving the lessons from the simpler test sheet.
+
+**Commit (code):** pending — full renderer/VHS capture changes will be committed after this diary update.
+
+### What I did
+- Updated `/home/manuel/code/wesen/2026-05-19--recreate-berkeley-design/cmd/tx02term/main.go` to use the validated primitive style:
+  - compact box heights where appropriate,
+  - solid `░` shadow regions,
+  - cleaner explicit corner/elbow routing in the central loop,
+  - adjusted vertical feeds and the lower-right `DISTRIBUTED` frame.
+- Re-rendered the plain terminal output:
+  - `/home/manuel/code/wesen/2026-05-19--recreate-berkeley-design/artifacts/screenshots/tx02-terminal.txt`
+- Added a full-composition VHS tape:
+  - `/home/manuel/code/wesen/2026-05-19--recreate-berkeley-design/ttmp/2026/05/19/TX02-TERM--recreate-tx-02-box-drawing-composition-in-terminal/scripts/06-capture-full-vhs.tape`
+- Added a full-composition VHS render/extract script:
+  - `/home/manuel/code/wesen/2026-05-19--recreate-berkeley-design/ttmp/2026/05/19/TX02-TERM--recreate-tx-02-box-drawing-composition-in-terminal/scripts/07-render-full-vhs.sh`
+- Generated full-composition visual artifacts:
+  - `/home/manuel/code/wesen/2026-05-19--recreate-berkeley-design/artifacts/screenshots/tx02-terminal-vhs-berkeley.gif`
+  - `/home/manuel/code/wesen/2026-05-19--recreate-berkeley-design/artifacts/screenshots/tx02-terminal-vhs-berkeley.png`
+  - `/home/manuel/code/wesen/2026-05-19--recreate-berkeley-design/artifacts/screenshots/tx02-terminal-vhs-berkeley-crop.png`
+  - `/home/manuel/code/wesen/2026-05-19--recreate-berkeley-design/artifacts/comparison/reference-1100.png`
+  - `/home/manuel/code/wesen/2026-05-19--recreate-berkeley-design/artifacts/comparison/terminal-vhs-berkeley-1100.png`
+  - `/home/manuel/code/wesen/2026-05-19--recreate-berkeley-design/artifacts/comparison/reference-vs-terminal-vhs-berkeley.png`
+- Asked for image-feedback on the new full-composition capture versus the reference.
+
+### Why
+- The earlier full-render screenshot path used real terminal windows under i3 and was unreliable; VHS gives deterministic font, viewport, and output.
+- The primitive study established rules that should now be reused in the real composition rather than continuing to tune the full poster blindly.
+- A cropped side-by-side image makes visual review much easier than comparing a large VHS terminal canvas with lots of whitespace.
+
+### What worked
+- `go test ./...` passes after the renderer changes.
+- `go run ./cmd/tx02term --no-clear` produces a complete terminal composition.
+- VHS successfully records the full renderer using Berkeley Mono.
+- The full VHS GIF can be coalesced and converted into a real PNG frame, avoiding the earlier blank/1×1 extraction problem.
+- The new side-by-side comparison clearly shows the source reference and current terminal recreation.
+- External visual feedback said the overall layout, element ordering, compact box style, typography, and major routes are now good enough to keep.
+
+### What didn't work
+- The first uncropped side-by-side made the terminal recreation look too small because the VHS frame contains a large white terminal viewport around the art.
+- Cropping is currently hard-coded (`1280x840+35+45`) in the render script; it works for the current VHS settings but should be revisited if font size or layout changes.
+- Some old i3/xterm screenshot artifacts and scripts still exist from the earlier approach; VHS is now the preferred capture path.
+
+### What I learned
+- The full composition should be iterated by preserving global layout and doing small local corrections, not by restarting placement.
+- Solid shadows read well at poster scale, but they need consistent offset and trimming to avoid looking like floating rectangles.
+- VHS is the right tool for this project, but the static PNG extraction must coalesce optimized GIF frames and then select/copy the final full frame.
+
+### What was tricky to build
+- Applying primitive rules back to the full renderer exposed that good local primitives can still interact badly at full scale: long connectors can cross shadows, arrowheads can land one cell away from a box, and line merge helpers can create `┼` where an elbow or T-junction was intended.
+- The VHS terminal output includes prompt/viewport whitespace, so a useful comparison requires a crop step after the final coalesced frame is extracted.
+
+### What warrants a second pair of eyes
+- Check the crop bounds in `07-render-full-vhs.sh`; they are tuned by visual inspection rather than computed from output geometry.
+- Review connector joins around `LOG4J`, `OOP FACTORY`, and the `KUBERPODS` stack.
+- Review whether every shadow should be exactly +1 right/+1 down from its host box or whether some reference-specific larger shadows should remain.
+
+### What should be done in the future
+- Add reusable helpers for “shadowed box” and “elbow arrow” so the full layout does not hand-place as many shadow blocks and corner glyphs.
+- Apply the image-feedback priorities in order:
+  1. standardize/truncate shadows,
+  2. snap connector joins and arrowheads,
+  3. recenter labels (`DATA SEWAGE`, `OOP FACTORY`, `GIF/JIF`, `DISTRIBUTED`, `WEB 3.0`),
+  4. polish header spacing.
+- Prefer the VHS artifacts over the older i3/xterm screenshots for future review.
+
+### Code review instructions
+- Start with `/home/manuel/code/wesen/2026-05-19--recreate-berkeley-design/cmd/tx02term/main.go` and compare its coordinates to the primitive study in `cmd/primitives/main.go`.
+- Validate text output with:
+  - `go run ./cmd/tx02term --no-clear`
+- Validate screenshot/comparison output with:
+  - `ttmp/2026/05/19/TX02-TERM--recreate-tx-02-box-drawing-composition-in-terminal/scripts/07-render-full-vhs.sh`
+- Review:
+  - `artifacts/screenshots/tx02-terminal-vhs-berkeley-crop.png`
+  - `artifacts/comparison/reference-vs-terminal-vhs-berkeley.png`
+
+### Technical details
+- Full VHS tape uses Berkeley Mono, font size 14, width 2100, height 1250, padding 24.
+- The render script coalesces optimized GIF frames before copying the final frame to PNG.
+- The current comparison crop is:
+  - `convert artifacts/screenshots/tx02-terminal-vhs-berkeley.png -crop 1280x840+35+45 +repage artifacts/screenshots/tx02-terminal-vhs-berkeley-crop.png`
+- Latest image feedback priorities:
+  - fix shadow consistency and overshoot,
+  - clean joins and containment,
+  - recenter labels,
+  - polish header boxes,
+  - keep the current overall layout and typography.

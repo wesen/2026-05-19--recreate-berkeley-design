@@ -33,3 +33,13 @@ Step 3: Pivoted to a primitive study, fixed solid shadow rendering and clean arr
 - /home/manuel/code/wesen/2026-05-19--recreate-berkeley-design/artifacts/screenshots/primitives-berkeley.png — VHS-derived primitive screenshot
 - /home/manuel/code/wesen/2026-05-19--recreate-berkeley-design/cmd/primitives/main.go — Primitive study command
 
+
+## 2026-05-19
+
+Step 4: Ported validated primitive rules back into the full renderer and added VHS-based full-composition screenshot/comparison artifacts.
+
+### Related Files
+
+- /home/manuel/code/wesen/2026-05-19--recreate-berkeley-design/artifacts/comparison/reference-vs-terminal-vhs-berkeley.png — Current side-by-side comparison
+- /home/manuel/code/wesen/2026-05-19--recreate-berkeley-design/cmd/tx02term/main.go — Full renderer updated
+
