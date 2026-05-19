@@ -141,7 +141,7 @@ func (c *Canvas) LabeledDoubleBox(x, y, w, h int, lines ...string) {
 func (c *Canvas) Shadow(x, y, w, h int) {
 	for yy := y; yy < y+h; yy++ {
 		for xx := x; xx < x+w; xx++ {
-			if c.At(xx, yy) == ' ' && (xx+yy)%2 == 0 {
+			if c.At(xx, yy) == ' ' {
 				c.Set(xx, yy, '░')
 			}
 		}
